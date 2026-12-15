@@ -91,6 +91,13 @@ clean. The `--all-targets` flag is required (without it, dead-code
 warnings in integration test files are missed). The CI workflow
 enforces both `--all-features` and `--no-default-features`.
 
+`clippy.toml` disallows the `f64` maths methods that call the platform's
+maths library (`powf`, `powi`, `cbrt`, `exp`, `ln`, `sin`, `cos`,
+`atan2` and the rest). Call the wrappers in `src/math.rs` instead. They
+use the `libm` crate, so results are the same bits on every target. If
+you need a function that `src/math.rs` does not have yet, add a wrapper
+there.
+
 ## License
 
 All contributions are licensed under MIT (see `LICENSE`). By opening
