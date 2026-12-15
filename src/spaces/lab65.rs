@@ -8,6 +8,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -43,7 +44,7 @@ pub struct Lab65 {
 #[inline]
 fn f_forward(value: f64) -> f64 {
     if value > E {
-        value.cbrt()
+        math::cbrt(value)
     } else {
         (K * value + 16.0) / 116.0
     }

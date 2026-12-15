@@ -11,6 +11,7 @@
 //! `f64::NAN`. On the reverse path, NaN hue is treated as 0 (matching
 //! culori's `h === undefined` fallback inside `convertLchToLab`).
 
+use crate::math;
 use crate::spaces::{Lab65, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -66,7 +67,7 @@ impl From<Lab65> for Lch65 {
         let h = if chroma == 0.0 {
             f64::NAN
         } else {
-            normalize_hue(c.b.atan2(c.a).to_degrees())
+            normalize_hue(math::atan2(c.b, c.a).to_degrees())
         };
         Self {
             l: c.l,
@@ -93,7 +94,7 @@ impl From<Lch65> for Lab65 {
             (0.0, 0.0)
         } else {
             let theta = h.to_radians();
-            (c.c * theta.cos(), c.c * theta.sin())
+            (c.c * math::cos(theta), c.c * math::sin(theta))
         };
         Self {
             l: c.l,

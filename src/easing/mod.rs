@@ -11,6 +11,8 @@
 //! assert!((s(0.5) - 0.5).abs() < 1e-12);
 //! ```
 
+use crate::math;
+
 /// Color-interpolation hint exponential. Matches culori's `midpoint(H)`:
 ///
 /// ```js
@@ -25,7 +27,7 @@ pub fn easing_midpoint(midpoint: f64) -> impl Fn(f64) -> f64 {
     let exponent = if midpoint <= 0.0 || midpoint >= 1.0 {
         f64::NAN
     } else {
-        (0.5f64).ln() / midpoint.ln()
+        math::ln(0.5f64) / math::ln(midpoint)
     };
     let edge: Option<f64> = if midpoint <= 0.0 {
         Some(1.0)
@@ -36,7 +38,7 @@ pub fn easing_midpoint(midpoint: f64) -> impl Fn(f64) -> f64 {
     };
     move |t: f64| match edge {
         Some(v) => v,
-        None => t.powf(exponent),
+        None => math::pow(t, exponent),
     }
 }
 
@@ -47,7 +49,7 @@ pub fn easing_smoothstep() -> impl Fn(f64) -> f64 {
 
 /// Inverse of [`easing_smoothstep`]: `0.5 - sin(asin(1 - 2t) / 3)`.
 pub fn easing_smoothstep_inverse() -> impl Fn(f64) -> f64 {
-    |t: f64| 0.5 - ((1.0 - 2.0 * t).asin() / 3.0).sin()
+    |t: f64| 0.5 - math::sin(math::asin(1.0 - 2.0 * t) / 3.0)
 }
 
 /// Quintic smootherstep proposed by K. Perlin:
@@ -58,7 +60,7 @@ pub fn easing_smootherstep() -> impl Fn(f64) -> f64 {
 
 /// Sinusoidal in-out easing: `(1 - cos(t * π)) / 2`.
 pub fn easing_in_out_sine() -> impl Fn(f64) -> f64 {
-    |t: f64| (1.0 - (t * std::f64::consts::PI).cos()) / 2.0
+    |t: f64| (1.0 - math::cos(t * std::f64::consts::PI)) / 2.0
 }
 
 /// Power curve `t^γ`. With `γ == 1` returns the identity (matching culori,
@@ -68,7 +70,7 @@ pub fn easing_gamma(gamma: f64) -> impl Fn(f64) -> f64 {
         if gamma == 1.0 {
             t
         } else {
-            t.powf(gamma)
+            math::pow(t, gamma)
         }
     }
 }

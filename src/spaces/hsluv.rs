@@ -12,6 +12,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -102,14 +103,14 @@ fn from_linear(c: f64) -> f64 {
     if c <= 0.0031308 {
         12.92 * c
     } else {
-        1.055 * c.powf(1.0 / 2.4) - 0.055
+        1.055 * math::pow(c, 1.0 / 2.4) - 0.055
     }
 }
 
 #[inline]
 fn to_linear(c: f64) -> f64 {
     if c > 0.04045 {
-        ((c + 0.055) / 1.055).powf(2.4)
+        math::pow((c + 0.055) / 1.055, 2.4)
     } else {
         c / 12.92
     }
@@ -120,7 +121,7 @@ fn y_to_l(y: f64) -> f64 {
     if y <= EPSILON {
         y / REF_Y * KAPPA
     } else {
-        116.0 * (y / REF_Y).powf(1.0 / 3.0) - 16.0
+        116.0 * math::pow(y / REF_Y, 1.0 / 3.0) - 16.0
     }
 }
 
@@ -129,7 +130,7 @@ fn l_to_y(l: f64) -> f64 {
     if l <= 8.0 {
         REF_Y * l / KAPPA
     } else {
-        REF_Y * ((l + 16.0) / 116.0).powi(3)
+        REF_Y * math::powi((l + 16.0) / 116.0, 3)
     }
 }
 
@@ -183,7 +184,7 @@ pub(crate) fn luv_to_lch(l: f64, u: f64, v: f64) -> (f64, f64, f64) {
     let h = if c < 0.00000001 {
         0.0
     } else {
-        let hrad = v.atan2(u);
+        let hrad = math::atan2(v, u);
         let mut h = hrad * 180.0 / std::f64::consts::PI;
         if h < 0.0 {
             h += 360.0;
@@ -195,7 +196,7 @@ pub(crate) fn luv_to_lch(l: f64, u: f64, v: f64) -> (f64, f64, f64) {
 
 pub(crate) fn lch_to_luv(l: f64, c: f64, h: f64) -> (f64, f64, f64) {
     let hrad = h / 180.0 * std::f64::consts::PI;
-    (l, hrad.cos() * c, hrad.sin() * c)
+    (l, math::cos(hrad) * c, math::sin(hrad) * c)
 }
 
 #[derive(Clone, Copy)]
@@ -215,7 +216,7 @@ pub(crate) struct BoundingLines {
 }
 
 pub(crate) fn calculate_bounding_lines(l: f64) -> BoundingLines {
-    let sub1 = (l + 16.0).powi(3) / 1560896.0;
+    let sub1 = math::powi(l + 16.0, 3) / 1560896.0;
     let sub2 = if sub1 > EPSILON { sub1 } else { l / KAPPA };
 
     let s1r = sub2 * (284517.0 * M_R0 - 94839.0 * M_R2);
@@ -248,12 +249,12 @@ pub(crate) fn calculate_bounding_lines(l: f64) -> BoundingLines {
 
 #[inline]
 fn distance_from_origin(slope: f64, intercept: f64) -> f64 {
-    intercept.abs() / (slope.powi(2) + 1.0).sqrt()
+    intercept.abs() / (math::powi(slope, 2) + 1.0).sqrt()
 }
 
 #[inline]
 fn distance_from_origin_angle(slope: f64, intercept: f64, angle: f64) -> f64 {
-    let d = intercept / (angle.sin() - slope * angle.cos());
+    let d = intercept / (math::sin(angle) - slope * math::cos(angle));
     if d < 0.0 {
         f64::INFINITY
     } else {

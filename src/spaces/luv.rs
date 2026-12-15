@@ -7,6 +7,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz50, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -42,7 +43,7 @@ fn l_fn(value: f64) -> f64 {
     if value <= E {
         K * value
     } else {
-        116.0 * value.cbrt() - 16.0
+        116.0 * math::cbrt(value) - 16.0
     }
 }
 
@@ -118,7 +119,7 @@ impl From<Luv> for Xyz50 {
             * if luv.l <= 8.0 {
                 luv.l / K
             } else {
-                ((luv.l + 16.0) / 116.0).powi(3)
+                math::powi((luv.l + 16.0) / 116.0, 3)
             };
         let x = (y * (9.0 * up)) / (4.0 * vp);
         let z = (y * (12.0 - 3.0 * up - 20.0 * vp)) / (4.0 * vp);

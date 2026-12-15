@@ -10,6 +10,7 @@
 //! NaN-hue handling matches Lch: chroma exactly zero produces a NaN hue
 //! sentinel; on the reverse path NaN coerces to 0.
 
+use crate::math;
 use crate::spaces::{Oklab, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -70,7 +71,7 @@ impl From<Oklab> for Oklch {
         let h = if chroma == 0.0 {
             f64::NAN
         } else {
-            normalize_hue(c.b.atan2(c.a).to_degrees())
+            normalize_hue(math::atan2(c.b, c.a).to_degrees())
         };
         Self {
             l: c.l,
@@ -101,7 +102,7 @@ impl From<Oklch> for Oklab {
             (0.0, 0.0)
         } else {
             let theta = h.to_radians();
-            (c.c * theta.cos(), c.c * theta.sin())
+            (c.c * math::cos(theta), c.c * math::sin(theta))
         };
         Self {
             l: c.l,

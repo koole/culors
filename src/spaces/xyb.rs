@@ -8,22 +8,23 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{LinearRgb, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
 const BIAS: f64 = 0.00379307325527544933;
 fn bias_cbrt() -> f64 {
-    BIAS.cbrt()
+    math::cbrt(BIAS)
 }
 
 #[inline]
 fn fwd(v: f64) -> f64 {
-    v.cbrt() - bias_cbrt()
+    math::cbrt(v) - bias_cbrt()
 }
 
 #[inline]
 fn inv(v: f64) -> f64 {
-    (v + bias_cbrt()).powi(3)
+    math::powi(v + bias_cbrt(), 3)
 }
 
 /// XYB color (JPEG XL).

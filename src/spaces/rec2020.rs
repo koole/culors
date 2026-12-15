@@ -8,6 +8,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::Xyz65;
 use crate::traits::ColorSpace;
 
@@ -21,7 +22,7 @@ fn linearize(v: f64) -> f64 {
         v / 4.5
     } else {
         let sign = if v < 0.0 { -1.0 } else { 1.0 };
-        sign * ((abs + ALPHA - 1.0) / ALPHA).powf(1.0 / 0.45)
+        sign * math::pow((abs + ALPHA - 1.0) / ALPHA, 1.0 / 0.45)
     }
 }
 
@@ -30,7 +31,7 @@ fn gamma(v: f64) -> f64 {
     let abs = v.abs();
     if abs > BETA {
         let sign = if v < 0.0 { -1.0 } else { 1.0 };
-        sign * (ALPHA * abs.powf(0.45) - (ALPHA - 1.0))
+        sign * (ALPHA * math::pow(abs, 0.45) - (ALPHA - 1.0))
     } else {
         4.5 * v
     }

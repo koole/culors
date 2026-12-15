@@ -8,6 +8,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz65};
 use crate::traits::ColorSpace;
 use crate::util::{lab65_to_xyz65, normalize_hue, xyz65_to_lab65};
@@ -18,7 +19,7 @@ const THETA: f64 = 26.0_f64 / 180.0 * std::f64::consts::PI;
 // `factor = 100 / Math.log(139 / 100)` — kept as a runtime const, since
 // `f64::ln` is not const.
 fn factor() -> f64 {
-    100.0 / (139.0_f64 / 100.0).ln()
+    100.0 / math::ln(139.0_f64 / 100.0)
 }
 
 /// DIN99o Lab. `l` ranges in 0..100, `a`/`b` are signed.
@@ -52,7 +53,7 @@ impl ColorSpace for Dlab {
         let h = if c == 0.0 {
             0.0
         } else {
-            normalize_hue(self.b.atan2(self.a).to_degrees())
+            normalize_hue(math::atan2(self.b, self.a).to_degrees())
         };
         let (l65, a65, b65) = dlch_to_lab65(self.l, c, h);
         let (x, y, z) = lab65_to_xyz65(l65, a65, b65);
@@ -74,7 +75,7 @@ impl ColorSpace for Dlab {
             (0.0, 0.0)
         } else {
             let hr = dh.to_radians();
-            (dc * hr.cos(), dc * hr.sin())
+            (dc * math::cos(hr), dc * math::sin(hr))
         };
         Self {
             l: dl,
@@ -106,7 +107,7 @@ impl From<Rgb> for Dlab {
             (0.0, 0.0)
         } else {
             let hr = dh.to_radians();
-            (dc * hr.cos(), dc * hr.sin())
+            (dc * math::cos(hr), dc * math::sin(hr))
         };
         Self {
             l: dl,
@@ -119,13 +120,13 @@ impl From<Rgb> for Dlab {
 
 /// DIN99o LCh → CIELab D65. Mirrors culori's `convertDlchToLab65`.
 pub(crate) fn dlch_to_lab65(l: f64, c: f64, h: f64) -> (f64, f64, f64) {
-    let l_lab = ((l * K_E / factor()).exp() - 1.0) / 0.0039;
-    let g = ((0.0435 * c * K_CH * K_E).exp() - 1.0) / 0.075;
+    let l_lab = (math::exp(l * K_E / factor()) - 1.0) / 0.0039;
+    let g = (math::exp(0.0435 * c * K_CH * K_E) - 1.0) / 0.075;
     let h_rad = h.to_radians() - THETA;
-    let e = g * h_rad.cos();
-    let f = g * h_rad.sin();
-    let cos_t = THETA.cos();
-    let sin_t = THETA.sin();
+    let e = g * math::cos(h_rad);
+    let f = g * math::sin(h_rad);
+    let cos_t = math::cos(THETA);
+    let sin_t = math::sin(THETA);
     let a = e * cos_t - (f / 0.83) * sin_t;
     let b = e * sin_t + (f / 0.83) * cos_t;
     (l_lab, a, b)
@@ -134,17 +135,17 @@ pub(crate) fn dlch_to_lab65(l: f64, c: f64, h: f64) -> (f64, f64, f64) {
 /// CIELab D65 → DIN99o LCh. Mirrors culori's `convertLab65ToDlch`. When
 /// the chroma is zero the hue is undefined; we encode that as `f64::NAN`.
 pub(crate) fn lab65_to_dlch(l: f64, a: f64, b: f64) -> (f64, f64, f64) {
-    let cos_t = THETA.cos();
-    let sin_t = THETA.sin();
+    let cos_t = math::cos(THETA);
+    let sin_t = math::sin(THETA);
     let e = a * cos_t + b * sin_t;
     let f = 0.83 * (b * cos_t - a * sin_t);
     let g = (e * e + f * f).sqrt();
-    let dl = (factor() / K_E) * (1.0 + 0.0039 * l).ln();
-    let dc = (1.0 + 0.075 * g).ln() / (0.0435 * K_CH * K_E);
+    let dl = (factor() / K_E) * math::ln(1.0 + 0.0039 * l);
+    let dc = math::ln(1.0 + 0.075 * g) / (0.0435 * K_CH * K_E);
     let dh = if dc == 0.0 {
         f64::NAN
     } else {
-        normalize_hue(((f.atan2(e) + THETA) / std::f64::consts::PI) * 180.0)
+        normalize_hue(((math::atan2(f, e) + THETA) / std::f64::consts::PI) * 180.0)
     };
     (dl, dc, dh)
 }

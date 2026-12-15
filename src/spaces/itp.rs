@@ -7,6 +7,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::Xyz65;
 use crate::traits::ColorSpace;
 
@@ -24,8 +25,8 @@ fn pq_encode(v: f64) -> f64 {
     if v < 0.0 {
         0.0
     } else {
-        let c = (v / 1e4).powf(M1);
-        ((C1 + C2 * c) / (1.0 + C3 * c)).powf(M2)
+        let c = math::pow(v / 1e4, M1);
+        math::pow((C1 + C2 * c) / (1.0 + C3 * c), M2)
     }
 }
 
@@ -34,8 +35,8 @@ fn pq_decode(v: f64) -> f64 {
     if v < 0.0 {
         0.0
     } else {
-        let c = v.powf(1.0 / M2);
-        1e4 * ((c - C1).max(0.0) / (C2 - C3 * c)).powf(1.0 / M1)
+        let c = math::pow(v, 1.0 / M2);
+        1e4 * math::pow((c - C1).max(0.0) / (C2 - C3 * c), 1.0 / M1)
     }
 }
 
