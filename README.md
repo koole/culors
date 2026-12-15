@@ -32,7 +32,7 @@ As of v1.5 culors tracks culori 4.0.2 at full feature parity, modulo the [intent
 | WCAG | `wcag_luminance`, `wcag_contrast` |
 | CSS filters | `brightness`, `contrast`, `grayscale`, `hue-rotate`, `invert`, `saturate`, `sepia`, plus CVD `prot` / `deuter` / `trit` |
 | Fixture coverage | 110 conversion pairs, 365 parse cases, 303 format round-trips, plus per-pair `convert_to` parity fixtures, all verified against culori 4.0.2 |
-| Tests | 1270 |
+| Tests | 1278 |
 
 ## Installation
 
@@ -47,6 +47,12 @@ With serde support:
 [dependencies]
 culors = { version = "1", features = ["serde"] }
 ```
+
+## Same results on every platform
+
+culors calls the [`libm`](https://crates.io/crates/libm) crate for `pow`, `cbrt`, `exp`, `ln`, `sin`, `cos`, `asin` and `atan2`. `libm` is written in Rust, so one `libm` version gives the same bits on Linux, macOS, Windows and WebAssembly. A native build and a WebAssembly build of the same program that resolve the same `Cargo.lock` give identical colors.
+
+The `f64` methods of the same names call the platform's maths library, and their last bit can differ between platforms. `clippy.toml` disallows those methods in the crate. CI checks a set of pinned results on Linux, macOS, Windows and `wasm32-wasip1`.
 
 ## Quick start
 
