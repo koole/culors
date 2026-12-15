@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- All maths that depends on a maths library goes through the
+  [`libm`](https://crates.io/crates/libm) crate: `pow`, `cbrt`, `exp`,
+  `ln`, `sin`, `cos`, `asin` and `atan2`. `powi` is a fixed
+  square-and-multiply. Results are now the same bits on every target,
+  native and WebAssembly. Before, the platform maths library decided the
+  last bit, so the same input gave different bits on Linux, macOS,
+  Windows and WebAssembly.
+- Some results change in the last bits. On the conversion fixtures the
+  largest change is 1.1e-13 on a non-hue channel. Every fixture still
+  matches culori 4.0.2 within the tolerances of the test suite. More
+  values now match culori's bits exactly (10037 of 15457 `convert_to`
+  channels, against 9599 with platform maths).
+- New dependency: `libm` 0.2.16 or a later 0.2 version.
+
+### Tests
+
+- `tests/deterministic_maths.rs` pins exact results for each `libm`
+  function and a hash of every mode's round trip over a 7×7×7 sRGB grid.
+  CI runs it on Linux, macOS, Windows and `wasm32-wasip1`.
+- `clippy.toml` disallows the `f64` and `f32` methods that `src/math.rs`
+  replaces, so CI fails on a call that bypasses it.
+
 ## [1.6.0]
 
 ### Added
