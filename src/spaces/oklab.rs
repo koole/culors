@@ -8,6 +8,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{LinearRgb, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -49,9 +50,12 @@ impl ColorSpace for Oklab {
 impl From<LinearRgb> for Oklab {
     fn from(c: LinearRgb) -> Self {
         let LinearRgb { r, g, b, alpha } = c;
-        let l_ = (0.412221469470763 * r + 0.5363325372617348 * g + 0.0514459932675022 * b).cbrt();
-        let m_ = (0.2119034958178252 * r + 0.6806995506452344 * g + 0.1073969535369406 * b).cbrt();
-        let s_ = (0.0883024591900564 * r + 0.2817188391361215 * g + 0.6299787016738222 * b).cbrt();
+        let l_ =
+            math::cbrt(0.412221469470763 * r + 0.5363325372617348 * g + 0.0514459932675022 * b);
+        let m_ =
+            math::cbrt(0.2119034958178252 * r + 0.6806995506452344 * g + 0.1073969535369406 * b);
+        let s_ =
+            math::cbrt(0.0883024591900564 * r + 0.2817188391361215 * g + 0.6299787016738222 * b);
         Self {
             l: 0.210454268309314 * l_ + 0.7936177747023054 * m_ - 0.0040720430116193 * s_,
             a: 1.9779985324311684 * l_ - 2.4285922420485799 * m_ + 0.450593709617411 * s_,

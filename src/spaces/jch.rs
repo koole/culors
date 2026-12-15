@@ -3,6 +3,7 @@
 //! Constants and formulas verbatim from culori 4.0.2
 //! (`node_modules/culori/src/jch/`).
 
+use crate::math;
 use crate::spaces::{Jab, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 use crate::util::normalize_hue;
@@ -48,7 +49,7 @@ impl From<Jab> for Jch {
         let h = if c == 0.0 {
             f64::NAN
         } else {
-            normalize_hue(j.b.atan2(j.a).to_degrees())
+            normalize_hue(math::atan2(j.b, j.a).to_degrees())
         };
         Self {
             j: j.j,
@@ -66,7 +67,7 @@ impl From<Jch> for Jab {
             (0.0, 0.0)
         } else {
             let hr = h.to_radians();
-            (j.c * hr.cos(), j.c * hr.sin())
+            (j.c * math::cos(hr), j.c * math::sin(hr))
         };
         Self {
             j: j.j,

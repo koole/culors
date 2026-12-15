@@ -6,6 +6,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{LinearRgb, Oklab};
 
 /// Cube-root toe function (Ottosson). Used to compress L into perceptual
@@ -15,7 +16,7 @@ pub(crate) fn toe(x: f64) -> f64 {
     let k1 = 0.206;
     let k2 = 0.03;
     let k3 = (1.0 + k1) / (1.0 + k2);
-    0.5 * (k3 * x - k1 + ((k3 * x - k1).powi(2) + 4.0 * k2 * k3 * x).sqrt())
+    0.5 * (k3 * x - k1 + (math::powi(k3 * x - k1, 2) + 4.0 * k2 * k3 * x).sqrt())
 }
 
 /// Inverse of [`toe`].
@@ -111,7 +112,7 @@ pub(crate) fn find_cusp(a: f64, b: f64) -> (f64, f64) {
         b: s_cusp * b,
         alpha: None,
     });
-    let l_cusp = (1.0 / rgb.r.max(rgb.g).max(rgb.b)).cbrt();
+    let l_cusp = math::cbrt(1.0 / rgb.r.max(rgb.g).max(rgb.b));
     let c_cusp = l_cusp * s_cusp;
     (l_cusp, c_cusp)
 }

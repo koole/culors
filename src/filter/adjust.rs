@@ -6,6 +6,7 @@
 //! Channel values are not clipped, matching culori.
 
 use crate::filter::common::to_rgb;
+use crate::math;
 use crate::spaces::Rgb;
 use crate::Color;
 
@@ -115,8 +116,8 @@ fn matrix_grayscale(amount: f64) -> [f64; 9] {
 
 fn matrix_hue_rotate(degrees: f64) -> [f64; 9] {
     let rad = std::f64::consts::PI * degrees / 180.0;
-    let c = rad.cos();
-    let s = rad.sin();
+    let c = math::cos(rad);
+    let s = math::sin(rad);
     [
         0.213 + c * 0.787 - s * 0.213,
         0.715 - c * 0.715 - s * 0.715,

@@ -7,6 +7,7 @@
 //! every threshold.
 
 use crate::difference::extract::to_lab65;
+use crate::math;
 use crate::Color;
 use std::f64::consts::PI;
 
@@ -27,7 +28,8 @@ fn ciede2000(std: Color, smp: Color, k_l: f64, k_c: f64, k_h: f64) -> f64 {
     let c_avg = (c_std + c_smp) / 2.0;
 
     // G = 0.5 * (1 - sqrt(c_avg^7 / (c_avg^7 + 25^7)))
-    let g = 0.5 * (1.0 - (c_avg.powi(7) / (c_avg.powi(7) + 25f64.powi(7))).sqrt());
+    let g =
+        0.5 * (1.0 - (math::powi(c_avg, 7) / (math::powi(c_avg, 7) + math::powi(25f64, 7))).sqrt());
 
     let ap_std = a_std * (1.0 + g);
     let ap_smp = a_smp * (1.0 + g);
@@ -40,7 +42,7 @@ fn ciede2000(std: Color, smp: Color, k_l: f64, k_c: f64, k_h: f64) -> f64 {
     let mut hp_std = if ap_std.abs() + b_std.abs() == 0.0 {
         0.0
     } else {
-        b_std.atan2(ap_std)
+        math::atan2(b_std, ap_std)
     };
     if hp_std < 0.0 {
         hp_std += 2.0 * PI;
@@ -48,7 +50,7 @@ fn ciede2000(std: Color, smp: Color, k_l: f64, k_c: f64, k_h: f64) -> f64 {
     let mut hp_smp = if ap_smp.abs() + b_smp.abs() == 0.0 {
         0.0
     } else {
-        b_smp.atan2(ap_smp)
+        math::atan2(b_smp, ap_smp)
     };
     if hp_smp < 0.0 {
         hp_smp += 2.0 * PI;
@@ -71,7 +73,7 @@ fn ciede2000(std: Color, smp: Color, k_l: f64, k_c: f64, k_h: f64) -> f64 {
         dhp += 2.0 * PI;
     }
 
-    let d_h = 2.0 * (cp_std * cp_smp).sqrt() * (dhp / 2.0).sin();
+    let d_h = 2.0 * (cp_std * cp_smp).sqrt() * math::sin(dhp / 2.0);
 
     let lp = (l_std + l_smp) / 2.0;
     let cp = (cp_std + cp_smp) / 2.0;
@@ -93,23 +95,24 @@ fn ciede2000(std: Color, smp: Color, k_l: f64, k_c: f64, k_h: f64) -> f64 {
         hp
     };
 
-    let lpm50 = (lp - 50.0).powi(2);
+    let lpm50 = math::powi(lp - 50.0, 2);
 
     // T term — the four cosine offsets are 30°, 0°, 6° (= π/30),
     // and 63° (= 63π/180).
-    let t = 1.0 - 0.17 * (hp - PI / 6.0).cos()
-        + 0.24 * (2.0 * hp).cos()
-        + 0.32 * (3.0 * hp + PI / 30.0).cos()
-        - 0.2 * (4.0 * hp - 63.0 * PI / 180.0).cos();
+    let t = 1.0 - 0.17 * math::cos(hp - PI / 6.0)
+        + 0.24 * math::cos(2.0 * hp)
+        + 0.32 * math::cos(3.0 * hp + PI / 30.0)
+        - 0.2 * math::cos(4.0 * hp - 63.0 * PI / 180.0);
 
     let s_l = 1.0 + (0.015 * lpm50) / (20.0 + lpm50).sqrt();
     let s_c = 1.0 + 0.045 * cp;
     let s_h = 1.0 + 0.015 * cp * t;
 
     // Rotation term Rt — Gaussian-weighted around hue 275°.
-    let delta_theta = (30.0 * PI / 180.0) * (-(((180.0 / PI) * hp - 275.0) / 25.0).powi(2)).exp();
-    let r_c = 2.0 * (cp.powi(7) / (cp.powi(7) + 25f64.powi(7))).sqrt();
-    let r_t = -(2.0 * delta_theta).sin() * r_c;
+    let delta_theta =
+        (30.0 * PI / 180.0) * math::exp(-math::powi(((180.0 / PI) * hp - 275.0) / 25.0, 2));
+    let r_c = 2.0 * (math::powi(cp, 7) / (math::powi(cp, 7) + math::powi(25f64, 7))).sqrt();
+    let r_t = -math::sin(2.0 * delta_theta) * r_c;
 
     let term_l = d_l / (k_l * s_l);
     let term_c = d_c / (k_c * s_c);

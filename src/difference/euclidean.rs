@@ -7,6 +7,7 @@
 //! `oklab` and `xyz65` respectively.
 
 use crate::difference::extract::{extract, mode_shape, normalize_hue, HueDiffKind, ModeShape};
+use crate::math;
 use crate::Color;
 
 /// Per-channel weights, ordered to match `mode_shape(mode).channels`. Plus
@@ -128,5 +129,5 @@ fn polar_sin_term(h_std: f64, h_smp: f64) -> f64 {
     let std_h = normalize_hue(h_std);
     let smp_h = normalize_hue(h_smp);
     let theta_deg = (smp_h - std_h + 360.0) / 2.0;
-    theta_deg.to_radians().sin()
+    math::sin(theta_deg.to_radians())
 }

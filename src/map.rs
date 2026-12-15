@@ -17,6 +17,7 @@
 //! pre-multiply needs the color's alpha).
 
 use crate::color::Color;
+use crate::math;
 use crate::spaces::{
     Cubehelix, Dlab, Dlch, Hpluv, Hsi, Hsl, Hsluv, Hsv, Hwb, Itp, Jab, Jch, Lab, Lab65, Lch, Lch65,
     Lchuv, LinearRgb, Luv, Okhsl, Okhsv, Oklab, Oklch, Prismatic, ProphotoRgb, Rec2020, Rgb, Xyb,
@@ -123,7 +124,7 @@ pub fn map_transfer_gamma(amp: f64, exp: f64, offset: f64) -> impl Fn(f64, &str,
         if ch == "alpha" {
             v
         } else {
-            amp * v.powf(exp) + offset
+            amp * math::pow(v, exp) + offset
         }
     }
 }

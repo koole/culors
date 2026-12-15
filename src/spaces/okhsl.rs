@@ -5,6 +5,7 @@
 //! Ottosson's reference. Channels: `h` (degrees), `s` (0..1), `l`
 //! (perceptual 0..1, computed via [`toe`](super::okhsl_helpers::toe)).
 
+use crate::math;
 use crate::spaces::okhsl_helpers::{get_cs, toe, toe_inv};
 use crate::spaces::{Oklab, Rgb, Xyz65};
 use crate::traits::ColorSpace;
@@ -60,8 +61,8 @@ impl From<Okhsl> for Oklab {
             return out;
         }
 
-        let a_ = (h.to_radians()).cos();
-        let b_ = (h.to_radians()).sin();
+        let a_ = math::cos(h.to_radians());
+        let b_ = math::sin(h.to_radians());
         let (c_0, c_mid, c_max) = get_cs(out.l, a_, b_);
 
         let (t, k_0, k_1, k_2) = if s < 0.8 {
@@ -114,7 +115,7 @@ impl From<Oklab> for Okhsl {
         };
         if s != 0.0 {
             out.s = s;
-            out.h = normalize_hue(b.atan2(a).to_degrees());
+            out.h = normalize_hue(math::atan2(b, a).to_degrees());
         }
         out
     }

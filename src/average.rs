@@ -24,6 +24,7 @@
 //! that by skipping the assignment in its `reduce`.
 
 use crate::convert::convert;
+use crate::math;
 use crate::spaces::{
     Cubehelix, Dlab, Dlch, Hpluv, Hsi, Hsl, Hsluv, Hsv, Hwb, Itp, Jab, Jch, Lab, Lab65, Lch, Lch65,
     Lchuv, LinearRgb, Luv, Okhsl, Okhsv, Oklab, Oklch, Prismatic, ProphotoRgb, Rec2020, Rgb, Xyb,
@@ -64,11 +65,11 @@ pub fn average_angle(angles: &[f64]) -> f64 {
     for &a in angles {
         if !a.is_nan() {
             let rad = a.to_radians();
-            sum_sin += rad.sin();
-            sum_cos += rad.cos();
+            sum_sin += math::sin(rad);
+            sum_cos += math::cos(rad);
         }
     }
-    let angle = sum_sin.atan2(sum_cos).to_degrees();
+    let angle = math::atan2(sum_sin, sum_cos).to_degrees();
     if angle < 0.0 {
         360.0 + angle
     } else {

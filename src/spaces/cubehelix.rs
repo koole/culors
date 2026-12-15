@@ -14,6 +14,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -84,7 +85,7 @@ impl From<Rgb> for Cubehelix {
         let h = if s.is_nan() || s == 0.0 {
             f64::NAN
         } else {
-            y.atan2(x) * RAD_TO_DEG - 120.0
+            math::atan2(y, x) * RAD_TO_DEG - 120.0
         };
 
         Self { h, s, l, alpha }
@@ -100,8 +101,8 @@ impl From<Cubehelix> for Rgb {
 
         let h_rad = (h_eff + 120.0) * DEG_TO_RAD;
         let amp = s_eff * l_eff * (1.0 - l_eff);
-        let cosh = h_rad.cos();
-        let sinh = h_rad.sin();
+        let cosh = math::cos(h_rad);
+        let sinh = math::sin(h_rad);
 
         Self {
             r: l_eff + amp * (M0 * cosh + M1 * sinh),

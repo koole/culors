@@ -7,6 +7,8 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
+
 #[allow(dead_code)]
 #[inline]
 pub(crate) fn lerp(a: f64, b: f64, t: f64) -> f64 {
@@ -27,7 +29,7 @@ pub(crate) fn srgb_to_linear(c: f64) -> f64 {
         c / 12.92
     } else {
         let sign = if c < 0.0 { -1.0 } else { 1.0 };
-        sign * ((abs + 0.055) / 1.055).powf(2.4)
+        sign * math::pow((abs + 0.055) / 1.055, 2.4)
     }
 }
 
@@ -37,7 +39,7 @@ pub(crate) fn linear_to_srgb(c: f64) -> f64 {
     let abs = c.abs();
     if abs > 0.0031308 {
         let sign = if c < 0.0 { -1.0 } else { 1.0 };
-        sign * (1.055 * abs.powf(1.0 / 2.4) - 0.055)
+        sign * (1.055 * math::pow(abs, 1.0 / 2.4) - 0.055)
     } else {
         c * 12.92
     }
@@ -76,7 +78,7 @@ pub(crate) const LAB_E: f64 = 216.0 / 24389.0;
 pub(crate) fn xyz65_to_lab65(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     let f = |v: f64| {
         if v > LAB_E {
-            v.cbrt()
+            math::cbrt(v)
         } else {
             (LAB_K * v + 16.0) / 116.0
         }

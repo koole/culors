@@ -10,6 +10,7 @@
 //! Euclidean-sum overhead and return the polar `dH` term directly.
 
 use crate::difference::extract::{extract, normalize_hue};
+use crate::math;
 use crate::Color;
 
 /// LCh-style polar distance. `mode` must be `"lch"` or `"oklch"`.
@@ -116,5 +117,5 @@ fn polar_hue_distance(h_std: f64, h_smp: f64, mag_std: f64, mag_smp: f64) -> f64
     let std_h = normalize_hue(h_std);
     let smp_h = normalize_hue(h_smp);
     let theta_deg = (smp_h - std_h + 360.0) / 2.0;
-    2.0 * (mag_std * mag_smp).sqrt() * theta_deg.to_radians().sin()
+    2.0 * (mag_std * mag_smp).sqrt() * math::sin(theta_deg.to_radians())
 }

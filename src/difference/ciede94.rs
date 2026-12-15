@@ -2,6 +2,7 @@
 //! `node_modules/culori/src/difference.js`.
 
 use crate::difference::extract::to_lab65;
+use crate::math;
 use crate::Color;
 
 /// CIE94 ΔE with explicit graphic-arts / textile parameters. Mirrors
@@ -16,12 +17,14 @@ pub fn difference_ciede94_with(k_l: f64, k1: f64, k2: f64) -> impl Fn(&Color, &C
         let c_std = (a_std * a_std + b_std * b_std).sqrt();
         let c_smp = (a_smp * a_smp + b_smp * b_smp).sqrt();
 
-        let dl2 = (l_std - l_smp).powi(2);
-        let dc2 = (c_std - c_smp).powi(2);
-        let dh2 = (a_std - a_smp).powi(2) + (b_std - b_smp).powi(2) - dc2;
+        let dl2 = math::powi(l_std - l_smp, 2);
+        let dc2 = math::powi(c_std - c_smp, 2);
+        let dh2 = math::powi(a_std - a_smp, 2) + math::powi(b_std - b_smp, 2) - dc2;
 
-        (dl2 / k_l.powi(2) + dc2 / (1.0 + k1 * c_std).powi(2) + dh2 / (1.0 + k2 * c_std).powi(2))
-            .sqrt()
+        (dl2 / math::powi(k_l, 2)
+            + dc2 / math::powi(1.0 + k1 * c_std, 2)
+            + dh2 / math::powi(1.0 + k2 * c_std, 2))
+        .sqrt()
     }
 }
 

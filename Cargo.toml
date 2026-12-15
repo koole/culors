@@ -25,6 +25,7 @@ default = []
 serde = ["dep:serde"]
 
 [dependencies]
+libm = "0.2.16"
 serde = { version = "1", optional = true, features = ["derive"] }
 
 [dev-dependencies]

@@ -4,6 +4,7 @@
 //! of, via `lab65`).
 
 use crate::convert::convert;
+use crate::math;
 use crate::spaces::{
     Hsl, Hsv, Hwb, Lab, Lab65, Lch, Lch65, LinearRgb, Oklab, Oklch, Rgb, Xyz50, Xyz65, Yiq,
 };
@@ -305,7 +306,7 @@ const E: f64 = 216.0 / 24389.0;
 #[inline]
 fn f_forward(value: f64) -> f64 {
     if value > E {
-        value.cbrt()
+        math::cbrt(value)
     } else {
         (K * value + 16.0) / 116.0
     }

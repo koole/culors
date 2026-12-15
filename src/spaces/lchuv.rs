@@ -3,6 +3,7 @@
 //! Constants and formulas verbatim from culori 4.0.2
 //! (`node_modules/culori/src/lchuv/`).
 
+use crate::math;
 use crate::spaces::{Luv, Rgb, Xyz65};
 use crate::traits::ColorSpace;
 use crate::util::normalize_hue;
@@ -47,7 +48,7 @@ impl From<Luv> for Lchuv {
         let h = if c == 0.0 {
             f64::NAN
         } else {
-            normalize_hue(luv.v.atan2(luv.u).to_degrees())
+            normalize_hue(math::atan2(luv.v, luv.u).to_degrees())
         };
         Self {
             l: luv.l,
@@ -65,7 +66,7 @@ impl From<Lchuv> for Luv {
             (0.0, 0.0)
         } else {
             let hr = h.to_radians();
-            (c.c * hr.cos(), c.c * hr.sin())
+            (c.c * math::cos(hr), c.c * math::sin(hr))
         };
         Self {
             l: c.l,

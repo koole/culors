@@ -7,6 +7,7 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::{Rgb, Xyz65};
 use crate::traits::ColorSpace;
 
@@ -25,8 +26,8 @@ fn jab_pq_encode(v: f64) -> f64 {
     if v < 0.0 {
         0.0
     } else {
-        let vn = (v / 10000.0).powf(M1);
-        ((C1 + C2 * vn) / (1.0 + C3 * vn)).powf(P)
+        let vn = math::pow(v / 10000.0, M1);
+        math::pow((C1 + C2 * vn) / (1.0 + C3 * vn), P)
     }
 }
 
@@ -35,8 +36,8 @@ fn jab_pq_decode(v: f64) -> f64 {
     if v < 0.0 {
         0.0
     } else {
-        let vp = v.powf(1.0 / P);
-        10000.0 * ((C1 - vp) / (C3 * vp - C2)).powf(1.0 / M1)
+        let vp = math::pow(v, 1.0 / P);
+        10000.0 * math::pow((C1 - vp) / (C3 * vp - C2), 1.0 / M1)
     }
 }
 

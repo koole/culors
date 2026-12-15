@@ -173,6 +173,7 @@ pub mod gamut;
 pub mod interpolate;
 pub mod lerp;
 pub mod map;
+pub(crate) mod math;
 pub mod nearest;
 pub mod parse;
 pub mod random;

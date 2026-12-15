@@ -7,19 +7,20 @@
 
 #![allow(clippy::excessive_precision)]
 
+use crate::math;
 use crate::spaces::Xyz65;
 use crate::traits::ColorSpace;
 
 #[inline]
 fn linearize(v: f64) -> f64 {
     let sign = if v < 0.0 { -1.0 } else { 1.0 };
-    v.abs().powf(563.0 / 256.0) * sign
+    math::pow(v.abs(), 563.0 / 256.0) * sign
 }
 
 #[inline]
 fn gamma(v: f64) -> f64 {
     let sign = if v < 0.0 { -1.0 } else { 1.0 };
-    v.abs().powf(256.0 / 563.0) * sign
+    math::pow(v.abs(), 256.0 / 563.0) * sign
 }
 
 /// Adobe RGB (1998) color with channels in the nominal 0..1 range.

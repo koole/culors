@@ -4,6 +4,7 @@
 //! (`node_modules/culori/src/okhsv/`), itself adapted from Björn
 //! Ottosson's reference.
 
+use crate::math;
 use crate::spaces::okhsl_helpers::{get_st_max, toe, toe_inv};
 use crate::spaces::{LinearRgb, Oklab, Rgb, Xyz65};
 use crate::traits::ColorSpace;
@@ -49,8 +50,8 @@ impl From<Okhsv> for Oklab {
         let s = c.s;
         let v = c.v;
 
-        let a_ = h.to_radians().cos();
-        let b_ = h.to_radians().sin();
+        let a_ = math::cos(h.to_radians());
+        let b_ = math::sin(h.to_radians());
 
         let (s_max, t) = get_st_max(a_, b_, None);
         let s_0 = 0.5;
@@ -66,7 +67,7 @@ impl From<Okhsv> for Oklab {
             b: b_ * c_vt,
             alpha: None,
         });
-        let scale_l = (1.0 / rgb_scale.r.max(rgb_scale.g).max(rgb_scale.b).max(0.0)).cbrt();
+        let scale_l = math::cbrt(1.0 / rgb_scale.r.max(rgb_scale.g).max(rgb_scale.b).max(0.0));
 
         let l_new = toe_inv(v * l_v);
         let chroma = (c_v * l_new) / l_v;
@@ -106,7 +107,7 @@ impl From<Oklab> for Okhsv {
             b: b_ * c_vt,
             alpha: None,
         });
-        let scale_l = (1.0 / rgb_scale.r.max(rgb_scale.g).max(rgb_scale.b).max(0.0)).cbrt();
+        let scale_l = math::cbrt(1.0 / rgb_scale.r.max(rgb_scale.g).max(rgb_scale.b).max(0.0));
 
         l /= scale_l;
         c = ((c / scale_l) * toe(l)) / l;
@@ -123,7 +124,7 @@ impl From<Oklab> for Okhsv {
             alpha: lab.alpha,
         };
         if out.s != 0.0 {
-            out.h = normalize_hue(b.atan2(a).to_degrees());
+            out.h = normalize_hue(math::atan2(b, a).to_degrees());
         }
         out
     }
